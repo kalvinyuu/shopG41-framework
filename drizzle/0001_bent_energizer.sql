@@ -1,0 +1,1 @@
+DROP INDEX IF EXISTS `product_catalouge_price_id_unique`;

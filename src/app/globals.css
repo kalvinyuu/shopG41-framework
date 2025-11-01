@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+@theme {
+  /* 🎨 Colors */
+  --color-mono-50: #ffffff;
+  --color-mono-100: #fafafa;
+  --color-mono-200: #e5e5e5;
+  --color-mono-300: #d4d4d4;
+  --color-mono-400: #a3a3a3;
+  --color-mono-500: #737373;
+  --color-mono-600: #525252;
+  --color-mono-700: #404040;
+  --color-mono-800: #262626;
+  --color-mono-900: #171717;
+  --color-mono-black: #000000;
+
+  /* 🅰️ Fonts */
+  --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #fffafa;
+    color: var(--color-mono-black);
+  }
+
+  * {
+    @apply focus:outline-none;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--color-mono-black);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .brutal-product-card {
+    @apply block w-full bg-mono-50 border-b-4 border-mono-black
+      shadow-[4px_4px_0_0_#000] hover:shadow-[6px_6px_0_0_#000] active:shadow-[2px_2px_0_0_#000]
+      transition-all duration-200 ease-out;
+  }
+
+  .brutal-product-image {
+    @apply relative w-full aspect-[4/3] overflow-hidden;
+  }
+
+  .brutal-product-img {
+    @apply absolute inset-0 w-full h-full object-cover transition-transform duration-200 ease-out
+      group-active:scale-110;
+  }
+
+  .brutal-product-body {
+    @apply p-4 space-y-1;
+  }
+
+  .banner-animate {
+    animation: bannerSlide 12s linear infinite;
+  }
+
+  .banner-animate:hover {
+    animation-play-state: paused;
+  }
+}

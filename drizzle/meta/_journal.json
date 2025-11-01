@@ -1,0 +1,55 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1752452520757,
+      "tag": "0000_same_korvac",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1752452671612,
+      "tag": "0001_bent_energizer",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1752543255643,
+      "tag": "0002_giant_hellcat",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1752689965652,
+      "tag": "0003_yellow_cannonball",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1754013059355,
+      "tag": "0004_silky_shard",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1754082395839,
+      "tag": "0005_ambiguous_kang",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1761912509359,
+      "tag": "0006_sad_pandemic",
+      "breakpoints": true
+    }
+  ]
+}

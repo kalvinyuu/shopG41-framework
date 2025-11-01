@@ -1,0 +1,1 @@
+ALTER TABLE `product_catalouge` ADD `in_use` integer DEFAULT true NOT NULL;
