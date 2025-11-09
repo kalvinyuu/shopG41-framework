@@ -5,7 +5,7 @@ import Redis from 'ioredis';
 const dragonfly = new Redis(process.env.DRAGONFLY_URL || 'redis://localhost:6379');
 
 export async function GET(req: Request) {
-  const { userId } = auth();
+  const { userId } = await auth();
 
   if (!userId) {
     return new NextResponse('Unauthorized', { status: 401 });
@@ -21,7 +21,7 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  const { userId } = auth();
+  const { userId } = await auth();
 
   if (!userId) {
     return new NextResponse('Unauthorized', { status: 401 });

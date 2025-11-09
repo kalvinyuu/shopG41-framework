@@ -1,20 +1,86 @@
 "use server"
+import { revalidatePath } from 'next/cache'
+import { cache } from 'react'
 //import { z } from 'zod'
 import { stripe } from '@/lib/stripe'
 import { checkRole } from "@/../utils/roles"
 import { clerkClient } from '@clerk/nextjs/server'
-import { productCatalouge, images, orders, users, banners, specificItem, orderItems, themes } from '@/db/schema';
+import { productCatalouge, images, orders, users, banners, specificItem, themes, tenants } from '@/db/schema';
 import { db } from "@/db/index";
-import { eq, inArray, and } from 'drizzle-orm';
-import { getTenantId } from '@/lib/tenant';
+import { eq, and } from 'drizzle-orm';
+import { getTenantId } from '@/app/utils';
 import { S3Client, PutObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3"
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner"
 import crypto from "crypto"
-import { ProductCatalouge, Product } from "@/app/types"
-import { z } from 'zod'
-import { format, Order, updateProductSchema, bannerInsertSchema} from "@/app/zod"
-import { cache } from 'react'
-import { revalidatePath } from 'next/cache';
+import { Product } from "@/app/types"
+import { Order, bannerInsertSchema, TenantSchema } from "@/app/zod";
+
+// ... (keep existing code)
+
+
+export async function getStripeAccountStatus() {
+    try {
+        const tenantId = await getTenantId();
+
+        const tenant = await db.query.tenants.findFirst({
+            where: eq(tenants.id, tenantId),
+        });
+
+        const parsedTenant = TenantSchema.safeParse(tenant);
+
+        if (!parsedTenant.success || !parsedTenant.data || !parsedTenant.data.stripeAccountId) {
+            return { charges_enabled: false, details_submitted: false };
+        }
+
+        const account = await stripe.accounts.retrieve(parsedTenant.data.stripeAccountId);
+
+        return {
+            charges_enabled: account.charges_enabled,
+            details_submitted: account.details_submitted
+        };
+    } catch (error) {
+        console.error("Error getting Stripe account status:", error);
+        return { charges_enabled: false, details_submitted: false };
+    }
+}
+
+
+export async function createStripeAccountLink() {
+    const tenantId = await getTenantId();
+
+    const tenant = await db.query.tenants.findFirst({
+        where: eq(tenants.id, tenantId),
+    });
+
+    if (!tenant) {
+        throw new Error("Tenant not found");
+    }
+
+    if (tenant.stripeAccountId) {
+        // If the tenant already has a Stripe account, create a login link
+        const loginLink = await stripe.accounts.createLoginLink(
+            tenant.stripeAccountId
+        );
+        return { url: loginLink.url };
+    }
+
+    // If the tenant does not have a Stripe account, create a new account and an onboarding link
+    const account = await stripe.accounts.create({
+        type: "express",
+    });
+
+    await db.update(tenants).set({ stripeAccountId: account.id }).where(eq(tenants.id, tenantId));
+
+    const accountLink = await stripe.accountLinks.create({
+        account: account.id,
+        refresh_url: `${process.env.NEXT_PUBLIC_ROOT_DOMAIN}/dashboard`,
+        return_url: `${process.env.NEXT_PUBLIC_ROOT_DOMAIN}/dashboard`,
+        type: "account_onboarding",
+    });
+
+    return { url: accountLink.url };
+}
+
 
 async function deleteImageFromS3(imageUrl: string) {
 	const key = imageUrl.split('/').pop();
@@ -248,38 +314,50 @@ export async function updateProduct(productId: number, formData: FormData) {
 			}
 		} else if (typeof image === 'string') {
 			imageUrl = image;
-		}
-		const currentProduct = await db.query.productCatalouge.findFirst({
-			where: eq(productCatalouge.id, productId),
-		});
-
-		if (!currentProduct) {
-			throw new Error('Product not found');
 		} else {
-			imageUrl = currentProduct.image
+			const currentProduct = await db.query.productCatalouge.findFirst({
+				where: eq(productCatalouge.id, productId),
+			});
+
+			if (!currentProduct) {
+				throw new Error('Product not found');
+			} else {
+				imageUrl = currentProduct.image
+			}
 		}
+		
 		const name = formData.get('name') as string;
 		const price = parseFloat(formData.get('price') as string);
 		const shopBy = formData.get('shopBy') as string;
 		const inUse = formData.get('inUse') === 'on';
 	  
-		if (price && price !== currentProduct.price) {
-			const oldPrice = await stripe.prices.retrieve(currentProduct.price_id);
-			const newStripePrice = await stripe.prices.create({
-				unit_amount: Math.round(price * 100),
-				currency: 'gbp',
-				product: oldPrice.product as string,
+		if (price) {
+			const currentProduct = await db.query.productCatalouge.findFirst({
+				where: eq(productCatalouge.id, productId),
 			});
-			await stripe.prices.update(currentProduct.price_id, { active: false });
 
-			await db.update(productCatalouge).set({
-				price_id: newStripePrice.id,
-				price: price,
-				name: name,
-				shopBy: shopBy,
-				image: imageUrl,
-				inUse: inUse,
-			}).where(eq(productCatalouge.id, productId));
+			if (!currentProduct) {
+				throw new Error('Product not found');
+			}
+
+			if (price !== currentProduct.price) {
+				const oldPrice = await stripe.prices.retrieve(currentProduct.price_id);
+				const newStripePrice = await stripe.prices.create({
+					unit_amount: Math.round(price * 100),
+					currency: 'gbp',
+					product: oldPrice.product as string,
+				});
+				await stripe.prices.update(currentProduct.price_id, { active: false });
+
+				await db.update(productCatalouge).set({
+					price_id: newStripePrice.id,
+					price: price,
+					name: name,
+					shopBy: shopBy,
+					image: imageUrl,
+					inUse: inUse,
+				}).where(eq(productCatalouge.id, productId));
+			}
 		}
 		/*
 				const imageIds = formData.getAll('imageIds') as string[];
@@ -337,7 +415,11 @@ type GetSignedURLParams = {
 	name: string
 	type: string
 	productId?: number | null
+	tenantId?: number
+	width: number
+	height: number
 }
+
 export const getSignedURL = async ({
 	fileType,
 	fileSize,
@@ -347,8 +429,7 @@ export const getSignedURL = async ({
 	width,
 	height,
 	productId,
-
-}: GetSignedURLParams & { width: number; height: number }): Promise<SignedURLResponse> => {
+}: GetSignedURLParams): Promise<SignedURLResponse> => {
 	if (!allowedFileTypes.includes(fileType)) {
 		return { type: 'failure', failure: 'File type not allowed' };
 	}
@@ -382,7 +463,7 @@ export const getSignedURL = async ({
 			tenantId: tenantId,
 		}).returning()
 
-	if (!results) {
+	if (!results || results.length === 0) {
 		return { type: 'failure', failure: 'Failed to save image details in the database' };
 	}
 
@@ -423,7 +504,7 @@ export async function createProductWithImage(formData: FormData) {
 			type: imageType,
 			width: imageWidth,
 			height: imageHeight,
-			productId: null, // This will be handled conditionally or removed later
+			productId: null,
 			tenantId: tenantId,
 		});
 
@@ -442,7 +523,7 @@ export async function createProductWithImage(formData: FormData) {
 
 		if (!uploadResponse.ok) {
 			// Clean up the image record if upload fails
-			await db.delete(images).where(eq(images.id, imageId)); // Use imageId here
+			await db.delete(images).where(eq(images.id, imageId));
 			throw new Error('Failed to upload image to S3');
 		}
 
@@ -477,14 +558,14 @@ export async function createProductWithImage(formData: FormData) {
 				price,
 				shopBy,
 				image: imageUrl,
-				price_id: stripePrice.id,        // ← new field
+				price_id: stripePrice.id,
 				inUse: inUse,
 				tenantId: tenantId,
 			}).returning();
 
 			const product = productResults[0];
 
-			// Update the image record with the product ID (if productId exists in images table)
+			// Update the image record with the product ID
 			await db.update(images)
 				.set({ productId: product.id })
 				.where(and(eq(images.id, imageId), eq(images.tenantId, tenantId)));
@@ -494,14 +575,13 @@ export async function createProductWithImage(formData: FormData) {
 			// This would require passing a productId from the form.
 			// For now, just the image is saved.
 
-
 		} else if (['banner-product', 'banner-promotional', 'banner-hero'].includes(imageType)) {
 			const bannerName = formData.get('bannerName') as string;
 			const bannerLink = formData.get('bannerLink') as string;
 			const bannerDescription = formData.get('bannerDescription') as string;
 			const isActive = formData.get('isActive') === 'on';
-			const startDate = formData.get('startDate') as string;
-			const endDate = formData.get('endDate') as string;
+		  const startDate = formData.get('startDate') as Date | null;
+			const endDate = formData.get('endDate') as Date | null;
 
 			if (!bannerName) {
 				throw new Error('Missing banner name for banner image');
@@ -509,11 +589,9 @@ export async function createProductWithImage(formData: FormData) {
 
 			// Zod's safeParse is correct
 			const parsedBannerData = bannerInsertSchema.safeParse({
-				image_id: imageId,
-				name: bannerName,
+				imageId: imageId,
 				type: imageType,
 				linkUrl: bannerLink || null,
-				description: bannerDescription || null,
 				startDate: startDate || null,
 				endDate: endDate || null,
 				isActive: isActive,
@@ -522,7 +600,6 @@ export async function createProductWithImage(formData: FormData) {
 
 			// Check if the parsing was successful
 			if (!parsedBannerData.success) {
-				console.error(parsedBannerData.error.errors);
 				throw new Error('Invalid banner data provided');
 			}
 
@@ -543,11 +620,13 @@ export async function createProductWithImage(formData: FormData) {
 
 export async function createTheme(name: string, properties: string) {
 	try {
+		const tenantId = await getTenantId();
 		await db.insert(themes).values({
 			name,
 			properties,
+			tenantId: tenantId,
 		});
-		revalidatePath('/dashboard/themes'); // Revalidate a themes page if you have one
+		revalidatePath('/dashboard/themes');
 		return { message: 'Theme created successfully' };
 	} catch (error) {
 		console.error('Error creating theme:', error);
@@ -557,7 +636,8 @@ export async function createTheme(name: string, properties: string) {
 
 export async function getThemes() {
 	try {
-		const allThemes = await db.select().from(themes);
+		const tenantId = await getTenantId();
+		const allThemes = await db.select().from(themes).where(eq(themes.tenantId, tenantId));
 		return allThemes;
 	} catch (error) {
 		console.error('Error fetching themes:', error);
@@ -567,10 +647,11 @@ export async function getThemes() {
 
 export async function updateTheme(id: number, name: string, properties: string) {
 	try {
+		const tenantId = await getTenantId();
 		await db.update(themes).set({
 			name,
 			properties,
-		}).where(eq(themes.id, id));
+		}).where(and(eq(themes.id, id), eq(themes.tenantId, tenantId)));
 		revalidatePath('/dashboard/themes');
 		return { message: 'Theme updated successfully' };
 	} catch (error) {
@@ -581,7 +662,8 @@ export async function updateTheme(id: number, name: string, properties: string) 
 
 export async function deleteTheme(id: number) {
 	try {
-		await db.delete(themes).where(eq(themes.id, id));
+		const tenantId = await getTenantId();
+		await db.delete(themes).where(and(eq(themes.id, id), eq(themes.tenantId, tenantId)));
 		revalidatePath('/dashboard/themes');
 		return { message: 'Theme deleted successfully' };
 	} catch (error) {
@@ -592,11 +674,12 @@ export async function deleteTheme(id: number) {
 
 export async function setActiveTheme(id: number) {
 	try {
-		// Deactivate all other themes
-		await db.update(themes).set({ isActive: false });
+		const tenantId = await getTenantId();
+		// Deactivate all other themes for this tenant
+		await db.update(themes).set({ isActive: false }).where(eq(themes.tenantId, tenantId));
 		// Activate the selected theme
-		await db.update(themes).set({ isActive: true }).where(eq(themes.id, id));
-		revalidatePath('/'); // Revalidate all pages to apply new theme
+		await db.update(themes).set({ isActive: true }).where(and(eq(themes.id, id), eq(themes.tenantId, tenantId)));
+		revalidatePath('/');
 		return { message: 'Theme activated successfully' };
 	} catch (error) {
 		console.error('Error activating theme:', error);

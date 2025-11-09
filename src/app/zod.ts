@@ -1,4 +1,4 @@
-import { z } from "zod"
+import * as z from "zod"
 
 export const format = z.object({
     name: z.string().min(1, "Name is required"),
@@ -7,27 +7,16 @@ export const format = z.object({
     shopBy: z.enum(['mens', 'womens', 'kids'] )
 })
 
-// Helper function to handle date conversion and validation
-const coerceDate = z.preprocess((val) => {
-  if (typeof val === 'string' && val) {
-    const date = new Date(val);
-    // Check if the date is valid after parsing
-    return isNaN(date.getTime()) ? undefined : date;
-  }
-  // If the value is already a Date, or null/undefined, pass it through
-  return val;
-}, z.date());
-
 export const bannerInsertSchema = z.object({
+  id: z.number().positive(),
   image_id: z.number().positive(),
-  name: z.string().min(1).max(255),
   type: z.enum(['banner-product', 'banner-promotional', 'banner-hero']),
   linkUrl: z.string().url().max(255).optional().nullable(),
-  description: z.string().optional().nullable(),
-  startDate: coerceDate.nullable().optional(), // Use the new preprocessed schema
-  endDate: coerceDate.nullable().optional(),   // Use the new preprocessed schema
+  startDate: z.date().nullable().optional(),
+  endDate: z.date().nullable().optional(),
   isActive: z.boolean().default(true),
   displayOrder: z.number().int().default(0).optional(),
+  tenantId: z.number().positive(),
 });
 
 export const Order = z.object({
@@ -67,6 +56,13 @@ export const User = z.object({
     email: z.string().or(z.null()),
     authName: z.string().or(z.null()),
 })
+
+export const TenantSchema = z.object({
+    id: z.number(),
+    name: z.string(),
+    hostname: z.string(),
+    stripeAccountId: z.string().nullable(),
+});
 
 export const updateProductSchema = z.object({
     name: z.string().min(1, "Name is required"),

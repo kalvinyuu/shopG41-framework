@@ -1,6 +1,6 @@
-import { sqliteTable, integer, text, real, numeric, index } from "drizzle-orm/sqlite-core";
-import { relations } from "drizzle-orm";
-import { sql } from "drizzle-orm";
+import { sqliteTable, integer, text, real, uniqueIndex, AnySQLiteColumn } from "drizzle-orm/sqlite-core";
+
+import { SQL, sql } from "drizzle-orm";
 
 export const images = sqliteTable("images", {
     id: integer("id").primaryKey({ autoIncrement: true }).notNull(),
@@ -103,12 +103,10 @@ export const addresses = sqliteTable("addresses", {
 });
 
 export const banners = sqliteTable("banners", {
-    bannerId: integer("banner_id").primaryKey({ autoIncrement: true }).notNull(),
+    id: integer("banner_id").primaryKey({ autoIncrement: true }).notNull(),
     image_id: integer("image_id").references(() => images.id).notNull(),
-    name: text("name", { length: 255 }).notNull(),
     type: text("type", { length: 50 }).notNull(),
     linkUrl: text("link_url", { length: 255 }),
-    description: text("description"),
   startDate: integer('start_date', { mode: 'timestamp_ms' }),
   endDate: integer('end_date', { mode: 'timestamp_ms' }),     
     isActive: integer("is_active", { mode: "boolean" }).default(true).notNull(),
@@ -119,13 +117,18 @@ export const banners = sqliteTable("banners", {
 export const themes = sqliteTable("themes", {
   id: integer("id").primaryKey({ autoIncrement: true }).notNull(),
   name: text("name", { length: 255 }).notNull().unique(),
-  properties: text("properties").notNull(), // Stores JSON string of CSS properties
+  properties: text("properties").notNull(),
   isActive: integer("is_active", { mode: "boolean" }).default(false).notNull(),
   tenantId: integer("tenant_id").references(() => tenants.id).notNull(),
 });
 
 export const tenants = sqliteTable("tenants", {
-  id: integer("id").primaryKey({ autoIncrement: true }).notNull(),
-  name: text("name", { length: 255 }).notNull().unique(),
-  hostname: text("hostname", { length: 255 }).notNull().unique(),
-});
+	id: integer().primaryKey({ autoIncrement: true }).notNull(),
+	name: text({ length: 255 }).notNull(),
+	hostname: text({ length: 255 }).notNull(),
+	stripeAccountId: text("stripe_account_id"),
+},
+(table) => [
+	uniqueIndex("tenants_hostname_IDX").on(table.hostname),
+	uniqueIndex("tenants_name_IDX").on(table.name),
+]);

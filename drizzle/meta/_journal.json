@@ -50,6 +50,55 @@
       "when": 1761912509359,
       "tag": "0006_sad_pandemic",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1762691888165,
+      "tag": "0007_next_stranger",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1762700510172,
+      "tag": "0008_chubby_scourge",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1762701739581,
+      "tag": "0009_wild_edwin_jarvis",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1762702462358,
+      "tag": "0010_stale_hulk",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1762702740728,
+      "tag": "0011_furry_black_tarantula",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1762704925450,
+      "tag": "0012_luxuriant_johnny_storm",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1762705680377,
+      "tag": "0013_marvelous_moondragon",
+      "breakpoints": true
     }
   ]
 }

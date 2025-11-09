@@ -3,7 +3,7 @@ import {insertResultSchema} from"@/app/zod"
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db/index";
 import { addresses, specificItem, orders, orderItems } from "@/db/schema";
-import { getUserID } from '@/app/utils';
+import { getUserID, getTenantId } from '@/app/utils';
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
 
 export async function POST(req: NextRequest) {
@@ -28,7 +28,11 @@ export async function POST(req: NextRequest) {
 	    break;
 	case "checkout.session.completed":
 	    console.log(JSON.stringify(event.data.object))
-	    const completed: any = event.data.object;
+	  const completed: any = event.data.object;
+	  const tenantId = await getTenantId()
+	  if(!tenantId){
+		throw new Error("tenant not found")
+	  }
 	    const address = completed.shipping_details.address;
 	    const metadata = JSON.parse(completed.metadata.data);
             const data = metadata[0].data; // Assuming this is an array
@@ -43,27 +47,30 @@ export async function POST(req: NextRequest) {
 		    city: address.city,
 		    postCode: address.postal_code,
 		    country: address.country , 
-		    userId: user || null,
-		});
+		  userId: user || null,
+		  tenantId: tenantId
+		})
 
 
 		const parsedAddressRes = insertResultSchema.parse(addressRes);
 		const addressId = parsedAddressRes[0].insertId;
 		
-		const orderRes = await db.insert(orders).values({
+		 await db.insert(orders).values({
 		    userId: user,
 		    addressId,
-		    totalAmount: completed.amount_total
+		   totalAmount: completed.amount_total,
+		   tenantId: tenantId
 		})
 		
 		for (const item of data) {
 		    console.log(item)
-		    const specRes = await db.insert(specificItem).values({
+		    await db.insert(specificItem).values({
 			size: item.size,
 			colour: item.colour,
 			productId: item.productId,
 			message: item.message,
-			ribbon: item.ribbon,
+			  ribbon: item.ribbon,
+			  tenantId: tenantId
 		    })
 
 		    const parsedOrderRes = insertResultSchema.parse(addressRes);

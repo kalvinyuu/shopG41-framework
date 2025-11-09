@@ -2,6 +2,7 @@ import ProductEditor from "./productEditor";
 import ImageForm from "./imageForm";
 import OrderDisplayer from "./orderDisplayer";
 import ImageBank from "./imageDisplay";
+import StripeOnboarding from "./StripeOnboarding";
 
 export default async function AdminDashboard() {
   return (
@@ -15,6 +16,12 @@ export default async function AdminDashboard() {
         </header>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="space-y-6">
+            <section className="rounded-lg shadow p-6">
+              <h2 className="text-xl font-semibold text-gray-800  mb-4">
+                Stripe Onboarding
+              </h2>
+              <StripeOnboarding />
+            </section>
             <section className="rounded-lg shadow p-6">
               <h2 className="text-xl font-semibold text-gray-800  mb-4">
                 Form Section

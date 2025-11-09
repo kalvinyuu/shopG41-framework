@@ -64,7 +64,7 @@ export async function POST(req: Request) {
         throw new Error('tenantId is required for user insertion');
     }
 
-    await authManage(email, username, id, parseInt(tenantId))
+    await authManage(email, username, id)
     
     console.log(`Webhook with and ID of ${id} and type of ${eventType}`)
     console.log('Webhook body:', body)

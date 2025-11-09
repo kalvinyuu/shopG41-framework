@@ -120,19 +120,34 @@ export type SpecificItem = {
 };
 
 export type Banners = {
-  bannerId: number;
+  id: number;
   image_id: number;
-  name: string;
-  type: string;
+  type: string
   linkUrl: string | null;
-  description: string | null;
-  startDate: string | null;
-  endDate: string | null;
+  startDate: Date | null;
+  endDate: Date | null;
   isActive: boolean;
   displayOrder: number;
-  imageUrl: string;
+  tenantId: number;
 };
 
-export type ImageProductRelation = Images & {
-  product?: Product | null;
+export type BannersWithImages = {
+  banners: Banners;
+  images: Images;
 };
+
+
+export type ImageProductRelation = {
+  images: Images;
+  product_catalouge: Product | null;
+};
+// Create a type for the roles
+export type Roles = 'admin' | 'moderator'
+
+declare global {
+  interface CustomJwtSessionClaims {
+    metadata: {
+      role?: Roles
+    }
+  }
+}

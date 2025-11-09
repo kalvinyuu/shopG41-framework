@@ -9,8 +9,8 @@ export default function WelcomeCard() {
 			  <span className="font-semibold italic text-blue-600">just for you and your family!</span>
 			</p>
 			<p className="text-base text-gray-600 mt-2">
-			 Whether you're snuggling at home or having a fun sleepover,
-			we've got the perfect pajamas to keep you cozy and stylish.
+			 Whether you&apos;re snuggling at home or having a fun sleepover,
+			we&apos;ve got the perfect pajamas to keep you cozy and stylish.
 			</p>
 		</div>
 	)

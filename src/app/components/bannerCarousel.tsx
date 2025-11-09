@@ -1,13 +1,15 @@
-import { allBanners } from "../utils";
+import { allBanners } from "@/app/utils";
 import BannerSlides from "./BannerSlides";
-import { Banners } from "../types";
+import { BannersWithImages } from "../types";
+
 
 export default async function BannerCarousel() {
-  const banners: Banners[] = await allBanners();
-
+  const banners: BannersWithImages[] = await allBanners();
+  
   return (
     <div className="relative">
       <BannerSlides banners={banners} />
     </div>
   );
 }
+ 
