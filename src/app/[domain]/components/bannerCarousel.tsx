@@ -1,4 +1,4 @@
-import { allBanners } from "@/app/utils";
+import { allBanners } from "../../[domain]/utils";
 import BannerSlides from "./BannerSlides";
 import { BannersWithImages } from "../types";
 

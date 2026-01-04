@@ -6,12 +6,12 @@ import {
   tenants,
   specificItem,
   colour,
-ribbon,
+  ribbon,
   kidsSizes,
   mensSizes,
   womansSizes,
   orders,
-  users,
+  customers,
   addresses,
   themes,
 } from "./schema";
@@ -98,9 +98,9 @@ export const ordersRelations = relations(orders, ({ one }) => ({
   }),
 }));
 
-export const usersRelations = relations(users, ({ one }) => ({
+export const customersRelations = relations(customers, ({ one }) => ({
   tenant: one(tenants, {
-    fields: [users.tenantId],
+    fields: [customers.tenantId],
     references: [tenants.id],
   }),
 }));
@@ -130,7 +130,7 @@ export const tenantsRelations = relations(tenants, ({ many }) => ({
   mensSizes: many(mensSizes),
   womansSizes: many(womansSizes),
   orders: many(orders),
-  users: many(users),
+  customers: many(customers),
   addresses: many(addresses),
   themes: many(themes),
 }));

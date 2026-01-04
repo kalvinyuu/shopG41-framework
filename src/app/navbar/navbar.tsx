@@ -1,64 +1,44 @@
-import USC from "@/app/USC/USC";
-import { authManage } from "@/app/actions";
 import { currentUser } from "@clerk/nextjs/server";
 import { SignInButton, UserButton } from "@clerk/nextjs";
 import Link from "next/link";
-import Users from "./user";
+import Image from "next/image";
 
 export default async function Navbar() {
   const user = await currentUser();
-  
-  if (user) {
-    const id = user.id;
-    const Email = user.emailAddresses[0]?.emailAddress;
-    const name = user.username;
-    authManage(Email, name, id);
-  }
 
   return (
-    <>
-      <div className="px-6 py-3 border-black border-x-2 border-t-2 shadow-md">
-        <h1>
-          <Link
-            href="/"
-            className="text-gray-700 font-[comic-sans] hover:underline text-2xl"
-            style={{ fontVariant: "small-caps" }}
-          >
-            Unique Boutique
-          </Link>
-        </h1>
+    <nav className="flex w-full items-center justify-between border-2 border-black shadow-md h-16 px-4">
+      {/* Logo */}
+      <Link href="/" className="group flex items-center bg-black text-white px-3 py-1">
+        <span className="font-jersey-10 text-4xl tracking-wider">SHOP</span>
+        <div className="relative w-12 h-12 ml-2">
+          {/* Chicken Image - visible by default */}
+          <Image
+            src="/chicken.png"
+            alt="Shop Logo"
+            width={48}
+            height={48}
+            className="transition-opacity duration-300 group-hover:opacity-0"
+          />
+          {/* G41 Text - hidden by default, visible on hover */}
+          <div className="absolute inset-0 flex items-center justify-center text-mono-off-white font-jersey-10 text-4xl opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+            G41
+          </div>
+        </div>
+      </Link>
+
+      {/* Clerk Auth */}
+      <div className="flex items-center">
+        {user ? (
+          <UserButton afterSignOutUrl="/" />
+        ) : (
+          <SignInButton mode="modal">
+            <button className="font-jersey-10 text-2xl tracking-wider uppercase">
+              Sign In
+            </button>
+          </SignInButton>
+        )}
       </div>
-      
-      <nav className="flex sticky top-0 w-full items-center justify-between border-2 border-black shadow-md h-16">
-        <div className="flex items-center h-full divide-x divide-black divide-x-2 border-r-2 border-black">
-          {["kids", "mens", "womens", "seasonal"].map((shopBy) => (
-            <Link
-              key={shopBy}
-              href={`/${shopBy}`}
-              className="flex-grow text-gray-700 hover:text-black font-medium h-full flex items-center justify-center divide-x divide-black divide-x-2 px-6"
-              style={{ fontVariant: "small-caps" }}
-            >
-              {shopBy}
-            </Link>
-          ))}
-        </div>
-        
-        <div className="flex items-center space-x-4 px-6">
-          {user ? (
-			 <Users />
-          ) : (
-            <SignInButton mode="modal">
-              <button
-                className="text-gray-700 hover:text-black"
-                style={{ fontVariant: "small-caps" }}
-              >
-                sign in
-              </button>
-            </SignInButton>
-          )}
-          <USC />
-        </div>
-      </nav>
-    </>
+    </nav>
   );
 }

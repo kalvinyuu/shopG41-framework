@@ -1,4 +1,4 @@
-import { getCustomerOrders, getUserID, getAddresses, getSpecItem, getOrderItems } from "@/app/utils";
+import { getCustomerOrders, getUserID, getAddresses, getSpecItem, getOrderItems } from "../[domain]/utils";
 import { currentUser } from '@clerk/nextjs/server';
 import { z } from 'zod';
 import { centsToDollars  } from "@/app/zod"

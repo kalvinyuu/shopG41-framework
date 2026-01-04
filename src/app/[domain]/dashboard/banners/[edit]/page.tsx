@@ -1,4 +1,4 @@
-import { getImage } from "@/app/utils";
+import { getImage } from "@/app/[domain]/utils";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import BannerDetails from "../../bannerForm";

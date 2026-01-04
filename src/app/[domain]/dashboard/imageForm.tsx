@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useFormStatus } from "react-dom";
-import { createProductWithImage } from "@/app/actions";
+import { createProductWithImage } from "@/app/[domain]/actions";
 import ProductForm from "./productForm";
 import BannerForm from "./bannerForm";
 import Image from "next/image";

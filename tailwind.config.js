@@ -17,11 +17,13 @@ module.exports = {
           800: "#262626",
           900: "#171717",
           black: "#000000",
+          "off-white": "#f8f8f8",
         },
       },
       fontFamily: {
         // classic brutalist sans
         sans: ["Helvetica Neue", "Helvetica", "Arial", "sans-serif"],
+        "jersey-10": "var(--font-jersey-10)",
       },
       keyframes: {
         slider: {

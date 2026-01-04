@@ -1,31 +1,31 @@
-// app/dashboard/_components/ProductEditor.tsx
-import { getImages } from "@/app/utils";
-import { ImageProductRelation } from "@/app/types";
+import { getImages } from "@/app/[domain]/utils";
 import Image from "next/image";
 import Link from "next/link";
 
 const truncateText = (text: string, maxLength: number) =>
   text.length > maxLength ? text.substring(0, maxLength) + "…" : text;
 
-export default async function ProductEditor() {
-  const images: ImageProductRelation[] = await getImages("product-main");
+export default async function ImageBank() {
+  const bannerImages = (
+    await Promise.all([
+      getImages("banner-product"),
+      getImages("banner-promotional"),
+      getImages("banner-hero"),
+    ])
+  ).flat();
 
   return (
     <section className="p-4 md:p-6">
-      <h1 className="mb-6 text-2xl font-bold text-neutral-800">
-        Product Catalogue
-      </h1>
-
+      <h1 className="mb-6 text-2xl font-bold text-neutral-800">Image Bank</h1>
       <div className="grid grid-cols-1 gap-1 sm:grid-cols-2 md:grid-cols-3">
-        {images.map((img) => (
-          // inside ProductEditor, replace each <Link …> … </Link>
+        {bannerImages.map((img) => (
           <Link
+            href={`/dashboard/banners/${img.images.id}`}
             key={img.images.id}
-            href={`/dashboard/${img.images.id}`}
             className="group flex flex-col bg-mono-50 border-2 border-mono-black shadow-md"
           >
             {/* IMAGE */}
-            <div className="relative w-full aspect-[3/4] overflow-hidden">
+            <div className="relative w-full aspect-video overflow-hidden">
               <Image
                 src={img.images.url}
                 alt={img.images.name}
@@ -38,19 +38,8 @@ export default async function ProductEditor() {
             {/* CONTENT */}
             <div className="flex flex-1 flex-col gap-1 p-4">
               <h2 className="text-sm font-bold uppercase tracking-wide">
-                {truncateText(img.product_catalouge?.name ?? img.images.name, 26)}
+                {truncateText(img.images.name, 26)}
               </h2>
-
-              {img.product_catalouge && (
-                <>
-                  <p className="text-sm font-bold">
-                    £{img.product_catalouge.price.toFixed(2)}
-                  </p>
-                  <p className="text-xs uppercase text-mono-500">
-                    {img.product_catalouge.shopBy}
-                  </p>
-                </>
-              )}
             </div>
 
             {/* TYPE BADGE */}

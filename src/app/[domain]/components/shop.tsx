@@ -1,4 +1,4 @@
-import {getAllProducts} from '@/app/utils'
+import {getAllProducts} from '@/app/[domain]/utils'
 import Image from 'next/image'
 import Link from "next/link";
 

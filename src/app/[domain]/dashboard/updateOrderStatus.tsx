@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react';
-import { updateOrderStatus } from "@/app/actions";
+import { updateOrderStatus } from "@/app/[domain]/actions";
 
 export function UpdateOrderStat({ ID }: { ID: number }) {
     const [status, setStatus] = useState<"Received." | "Shipped.">('Received.');

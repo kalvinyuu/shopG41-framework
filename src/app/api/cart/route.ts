@@ -1,8 +1,6 @@
 import { NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
-import Redis from 'ioredis';
-
-const dragonfly = new Redis(process.env.DRAGONFLY_URL || 'redis://localhost:6379');
+import dragonfly from '@/lib/dragonfly';
 
 export async function GET(req: Request) {
   const { userId } = await auth();

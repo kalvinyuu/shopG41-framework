@@ -1,17 +1,17 @@
 import { Suspense } from 'react';
-import { getOrders, getShippedOrders, getAddresses, getSpecItem, getOrderItems } from "@/app/utils";
-import { UpdateOrderStat, UpdateShippedOrderStat } from "@/app/dashboard/updateOrderStatus";
+import { getOrders, getShippedOrders, getAddresses, getSpecItem, getOrderItems } from "@/app/[domain]/utils";
+import { UpdateOrderStat, UpdateShippedOrderStat } from "./updateOrderStatus";
 import { centsToDollars } from "@/app/zod";
 import { Orders } from "@/app/types";
 
 export default async function BothOrders() {
     const shippedOrders: Orders[] = await getShippedOrders();
     const orders: Orders[] = await getOrders();
-    
+
     return (
         <>
-        <ShippedOrders orders={shippedOrders} />
-        <OrderViewer orders={orders} />
+            <ShippedOrders orders={shippedOrders} />
+            <OrderViewer orders={orders} />
         </>
     );
 }
@@ -22,7 +22,7 @@ function ShippedOrders({ orders }: { orders: Orders[] }) {
             {orders.map((order) => (
                 <div key={order.id} className="justify-center products-center mx-4 my-2">
                     <div> Order ID: {order.id} </div>
-                    <div> User ID: {order.userId} </div>
+                    <div> Customer ID: {order.customerId} </div>
                     <div> Address ID: {order.addressId} </div>
                     <div> Order Date: {order.orderDate} </div>
                     <div> Total Amount: {centsToDollars(order.totalAmount)} </div>
@@ -41,7 +41,7 @@ function OrderViewer({ orders }: { orders: Orders[] }) {
             {orders.map((order) => (
                 <div key={order.id} className="justify-center products-center mx-4 my-2">
                     <div> Order ID: {order.id} </div>
-                    <div> User ID: {order.userId} </div>
+                    <div> Customer ID: {order.customerId} </div>
                     <div> Address ID: {order.addressId} </div>
                     <div> Order Date: {order.orderDate} </div>
                     <div> Total Amount:{centsToDollars(order.totalAmount)} </div>

@@ -1,7 +1,7 @@
-import { deleteProductFromCatalogue } from '@/app/actions';
+import { deleteProductFromCatalogue } from '../../actions';
 import { redirect, notFound } from 'next/navigation';
 import Image from 'next/image';
-import {getImage, getProduct, getAllImages} from '@/app/utils';
+import {getImage, getProduct, getAllImages} from '../../utils';
 import EditDeleteForm from './editDeleteForm';
 import { Image as ImageSchema, Product as ProductSchema } from '@/app/zod';
 

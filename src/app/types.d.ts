@@ -60,7 +60,7 @@ export type Item = {
   price: number;
 };
 
-export type User = {
+export type Customer = {
   id: number;
   authId: string;
   email: string | null;
@@ -79,7 +79,7 @@ export type ColourTable = { id: number; colour: string }[];
 
 export type Orders = {
   id: number;
-  userId: number | null;
+  customerId: number | null;
   addressId: number;
   orderDate: string;
   totalAmount: number;
@@ -102,7 +102,7 @@ export type OrderItems = {
 
 export type Addresses = {
   id: number;
-  userId: number | null;
+  customerId: number | null;
   name: string;
   streetAddress: string;
   city: string;
@@ -143,6 +143,20 @@ export type ImageProductRelation = {
 };
 // Create a type for the roles
 export type Roles = 'admin' | 'moderator'
+
+export type Tenant = {
+  id: number;
+  name: string;
+  hostname: string;
+  stripeAccountId: string | null;
+  plan: 'taste' | 'essential' | 'pro';
+  subscriptionStatus: string | null;
+  productLimit: number;
+  storeLimit: number;
+  applicationFeePercent: number;
+  applicationFeeFixed: number;
+  showAds: boolean;
+};
 
 declare global {
   interface CustomJwtSessionClaims {
