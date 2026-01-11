@@ -1,0 +1,3 @@
+[submodule "business-logic"]
+	path = business-logic
+	url = git@github.com:kalvinyuu/shopG41Logic.git
