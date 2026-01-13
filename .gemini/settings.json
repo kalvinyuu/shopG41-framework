@@ -1,5 +1,6 @@
 {
   "general": {
-    "previewFeatures": true
+    "previewFeatures": true,
+    "preferredEditor": "emacs"
   }
 }

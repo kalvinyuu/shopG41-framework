@@ -1,14 +1,13 @@
 import USC from "@/app/[domain]/USC/USC";
-import { currentUser } from "@clerk/nextjs/server";
-import { SignInButton, UserButton } from "@clerk/nextjs";
+import { getSupabaseUser } from "@business-logic/lib/supabase-auth";
 import Link from "next/link";
-import Users from "./user";
+// import Users from "./user";
 
-import { getThemes } from "@/app/[domain]/actions";
+import { getThemes } from "@business-logic/domainActions";
 import Image from "next/image";
 
 export default async function Navbar() {
-  const user = await currentUser();
+  const user = await getSupabaseUser();
   let logoUrl = null;
 
   try {
@@ -65,16 +64,19 @@ export default async function Navbar() {
 
         <div className="flex items-center space-x-4 px-6">
           {user ? (
-            <Users />
+            <div className="flex items-center space-x-4">
+              {/* Replace Users component with simple signout or profile link */}
+              <Link href="/orders" className="text-gray-700 hover:text-black" style={{ fontVariant: "small-caps" }}>orders</Link>
+              <span className="text-gray-700">{user.email}</span>
+            </div>
           ) : (
-            <SignInButton mode="modal">
-              <button
-                className="text-gray-700 hover:text-black"
-                style={{ fontVariant: "small-caps" }}
-              >
-                sign in
-              </button>
-            </SignInButton>
+            <Link
+              href="/login"
+              className="text-gray-700 hover:text-black"
+              style={{ fontVariant: "small-caps" }}
+            >
+              sign in
+            </Link>
           )}
           <USC />
         </div>

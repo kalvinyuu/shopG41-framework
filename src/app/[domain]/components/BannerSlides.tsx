@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { BannersWithImages } from "../types";
+import { BannersWithImages } from "@/app/types";
 
 export default function BannerSlides({ banners }: { banners: BannersWithImages[] }) {
   const [index, setIndex] = useState(0);

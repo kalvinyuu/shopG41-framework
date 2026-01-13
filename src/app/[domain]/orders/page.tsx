@@ -1,11 +1,11 @@
-import { getCustomerOrders, getUserID, getAddresses, getSpecItem, getOrderItems } from "../[domain]/utils";
-import { currentUser } from '@clerk/nextjs/server';
+import { getCustomerOrders, getUserID, getAddresses, getSpecItem, getOrderItems } from "@business-logic/domainUtils";
+import { getSupabaseUser } from "@business-logic/lib/supabase-auth";
 import { z } from 'zod';
-import { centsToDollars  } from "@/app/zod"
+import { centsToDollars } from "@/app/zod"
 
 
 export default async function orderHistory() {
-    const user = await currentUser();
+    const user = await getSupabaseUser();
     if (!user) {
         return (
             <div>
@@ -21,7 +21,7 @@ export default async function orderHistory() {
             <div className="grid justify-center">
                 {orders.map((order) => (
                     <div key={order.id} className="justify-center products-center mx-4 my-2">
-                        <div> Order Date: {order.orderDate} </div>
+                        <div> Order Date: {order.orderDate.toLocaleDateString()} </div>
                         <div> Total Amount: {centsToDollars(order.totalAmount)} </div>
                         <OrderItemsViewer orderID={order.id} />
                         <AddressViewer addressID={order.addressId} />
@@ -83,7 +83,7 @@ async function OrderItemsViewer({ orderID }: { orderID: number }) {
             <div>
                 {orderItems.map((item) => (
                     <div key={item.id}>
-			<SpecificItem ID={item.specificItemId} />
+                        <SpecificItem ID={item.specificItemId} />
                         <div>Price: {item.price}</div>
                     </div>
                 ))}

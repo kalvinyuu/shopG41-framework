@@ -1,5 +1,5 @@
 import ItemForm from './itemForm'
-import { getProduct, getColourTable, getSizeRibbonChart, getProductGallery, getAllProducts } from "../utils"
+import { getProduct, getColourTable, getSizeRibbonChart, getProductGallery, getAllProducts } from "@business-logic/domainUtils"
 import ProductCarousel from './productCarousel'
 
 import { notFound } from 'next/navigation'

@@ -1,11 +1,19 @@
 'use client'
 
 import React, { useEffect, useState } from 'react'
-import { useUser } from '@clerk/nextjs'
+import { supabase } from "@business-logic/lib/supabase";
 import { CartProvider as USCProvider, useShoppingCart } from 'use-shopping-cart'
 
 function CartSyncer() {
-  const { user } = useUser();
+  const [user, setUser] = useState<any>(null);
+
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data: { user } }) => setUser(user));
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+    });
+    return () => subscription.unsubscribe();
+  }, []);
   const { cartDetails, loadCart } = useShoppingCart();
   const [isCartLoaded, setIsCartLoaded] = useState(false);
 
@@ -30,7 +38,7 @@ function CartSyncer() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'SET_CART', payload: cartDetails })
       })
-      .catch(error => console.error("Failed to sync cart to server:", error));
+        .catch(error => console.error("Failed to sync cart to server:", error));
     }
   }, [cartDetails, user, isCartLoaded]);
 

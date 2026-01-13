@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { getOrders, getShippedOrders, getAddresses, getSpecItem, getOrderItems } from "@/app/[domain]/utils";
+import { getOrders, getShippedOrders, getAddresses, getSpecItem, getOrderItems } from "@business-logic/domainUtils";
 import { UpdateOrderStat, UpdateShippedOrderStat } from "./updateOrderStatus";
 import { centsToDollars } from "@/app/zod";
 import { Orders } from "@/app/types";
@@ -24,7 +24,7 @@ function ShippedOrders({ orders }: { orders: Orders[] }) {
                     <div> Order ID: {order.id} </div>
                     <div> Customer ID: {order.customerId} </div>
                     <div> Address ID: {order.addressId} </div>
-                    <div> Order Date: {order.orderDate} </div>
+                    <div> Order Date: {order.orderDate.toLocaleDateString()} </div>
                     <div> Total Amount: {centsToDollars(order.totalAmount)} </div>
                     <UpdateShippedOrderStat ID={order.id} />
                     <OrderItemsViewer orderID={order.id} />
@@ -43,7 +43,7 @@ function OrderViewer({ orders }: { orders: Orders[] }) {
                     <div> Order ID: {order.id} </div>
                     <div> Customer ID: {order.customerId} </div>
                     <div> Address ID: {order.addressId} </div>
-                    <div> Order Date: {order.orderDate} </div>
+                    <div> Order Date: {order.orderDate.toLocaleDateString()} </div>
                     <div> Total Amount:{centsToDollars(order.totalAmount)} </div>
                     <UpdateOrderStat ID={order.id} />
                     <OrderItemsViewer orderID={order.id} />

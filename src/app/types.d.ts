@@ -81,7 +81,7 @@ export type Orders = {
   id: number;
   customerId: number | null;
   addressId: number;
-  orderDate: string;
+  orderDate: Date;
   totalAmount: number;
   orderStatus: string;
 };

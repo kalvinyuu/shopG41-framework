@@ -1,5 +1,5 @@
 // app/dashboard/_components/ProductEditor.tsx
-import { getImages } from "@/app/[domain]/utils";
+import { getImages } from "@business-logic/domainUtils";
 import { ImageProductRelation } from "@/app/types";
 import Image from "next/image";
 import Link from "next/link";

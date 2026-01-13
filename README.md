@@ -1,9 +1,7 @@
 ## shopG41
 
 This is pyjama site was built for a family member which allows the shopper
-to order customised pyjamas which is increadibly annoying to configure in
-stripe!
-
+to order customised pyjamas which is increadibly annoying to configure in stripe! Which is now being converted into a Multi-Tenant e-commerce Platform, aiming for uk first, eu second and then the world launch!
 
 ## The Things We're Most Proud of
 

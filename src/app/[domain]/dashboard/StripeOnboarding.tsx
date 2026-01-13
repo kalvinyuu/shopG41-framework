@@ -1,6 +1,6 @@
 "use client";
 
-import { createStripeAccountLink, getStripeAccountStatus } from "@/app/[domain]/actions";
+import { createStripeAccountLink, getStripeAccountStatus } from "@business-logic/domainActions";
 import { useEffect, useState } from "react";
 
 export default function StripeOnboarding() {

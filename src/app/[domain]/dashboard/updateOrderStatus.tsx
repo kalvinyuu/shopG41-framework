@@ -1,14 +1,14 @@
 'use client'
 
 import { useState } from 'react';
-import { updateOrderStatus } from "@/app/[domain]/actions";
+import { updateOrderStatus } from "@business-logic/domainActions";
 
 export function UpdateOrderStat({ ID }: { ID: number }) {
     const [status, setStatus] = useState<"Received." | "Shipped.">('Received.');
-    
+
     function handleClick() {
         if (status === "Received.") {
-             updateOrderStatus(ID);
+            updateOrderStatus(ID);
             setStatus("Shipped.");
         } else {
             updateOrderStatus(ID);
@@ -31,10 +31,10 @@ export function UpdateOrderStat({ ID }: { ID: number }) {
 export function UpdateShippedOrderStat({ ID }: { ID: number }) {
     const [status, setStatus] = useState<"Received." | "Shipped.">('Shipped.');
 
-    
+
     function handleClick() {
         if (status === "Received.") {
-             updateOrderStatus(ID);
+            updateOrderStatus(ID);
             setStatus("Shipped.");
         } else {
             updateOrderStatus(ID);

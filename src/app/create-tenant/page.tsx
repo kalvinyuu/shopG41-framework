@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
-import { createTenant } from "@/app/actions";
+import { createTenant } from "@business-logic/actions";
 
 function SubmitButton() {
   const { pending } = useFormStatus();

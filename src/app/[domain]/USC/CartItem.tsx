@@ -1,7 +1,7 @@
 'use client';
 import { useShoppingCart, formatCurrencyString } from 'use-shopping-cart';
 import Image from 'next/image';
-import { Item } from '@/app/types';
+// import { Item } from '@/app/types';
 
 export default function CartItem({ item }: { item: any }) {
   const { name, image, quantity, price, id } = item;
@@ -17,18 +17,18 @@ export default function CartItem({ item }: { item: any }) {
       {/* Main item info */}
       <div className="flex items-start gap-4 mb-4">
         <div className="relative flex-shrink-0">
-          <Image 
-            alt={`${name}`} 
-            src={`${image}`} 
-            width={80} 
-            height={80} 
+          <Image
+            alt={`${name}`}
+            src={`${image}`}
+            width={80}
+            height={80}
             className="rounded-lg border-2 border-black object-cover"
           />
           <div className="absolute -top-2 -right-2 bg-gray-800 text-white text-xs rounded-full w-6 h-6 flex items-center justify-center font-medium">
             {quantity}
           </div>
         </div>
-        
+
         <div className="flex-1 min-w-0">
           <h3 className="font-semibold text-gray-900 text-lg leading-tight mb-1">
             {name}
@@ -57,12 +57,12 @@ export default function CartItem({ item }: { item: any }) {
             {metaDataArray.map((metaData: any, index: number) => {
               const { colour, msg, ribbon, size } = metaData;
               const hasDetails = size || colour || ribbon || msg;
-              
+
               if (!hasDetails) return null;
-              
+
               return (
-                <div 
-                  key={index} 
+                <div
+                  key={index}
                   className="bg-gray-50 border border-gray-200 rounded-md p-3"
                 >
                   <div className="flex items-center gap-2 mb-2">
@@ -71,7 +71,7 @@ export default function CartItem({ item }: { item: any }) {
                       Item {index + 1}
                     </span>
                   </div>
-                  
+
                   <div className="grid grid-cols-2 gap-2 text-sm">
                     {size && (
                       <div className="flex items-center gap-2">
@@ -98,7 +98,7 @@ export default function CartItem({ item }: { item: any }) {
                       </div>
                     )}
                   </div>
-                  
+
                   {msg && (
                     <div className="mt-2 pt-2 border-t border-gray-200">
                       <span className="text-gray-500 text-sm">Message:</span>

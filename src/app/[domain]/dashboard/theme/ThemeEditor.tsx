@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { updateTheme, createTheme, getSignedURL } from "@/app/[domain]/actions";
+import { updateTheme, createTheme, getSignedURL } from "@business-logic/domainActions";
 
 const FONTS = ["Inter", "Roboto", "Open Sans", "Lato", "Montserrat", "Comic Sans MS"];
 

@@ -1,6 +1,6 @@
 import Link from 'next/link';
-import { getUserTenants } from "@/app/[domain]/utils";
-import { getAuthenticatedUser } from "@/app/utils";
+import { getUserTenants } from "@business-logic/domainUtils";
+import { getAuthenticatedUser } from "@business-logic/utils";
 
 export default async function LandingPage() {
   const userId = await getAuthenticatedUser();

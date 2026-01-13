@@ -1,10 +1,9 @@
-import { currentUser } from "@clerk/nextjs/server";
-import { SignInButton, UserButton } from "@clerk/nextjs";
+import { getSupabaseUser } from "@business-logic/lib/supabase-auth";
 import Link from "next/link";
 import Image from "next/image";
 
 export default async function Navbar() {
-  const user = await currentUser();
+  const user = await getSupabaseUser();
 
   return (
     <nav className="flex w-full items-center justify-between border-2 border-black shadow-md h-16 px-4">
@@ -27,16 +26,18 @@ export default async function Navbar() {
         </div>
       </Link>
 
-      {/* Clerk Auth */}
+      {/* Supabase Auth */}
       <div className="flex items-center">
         {user ? (
-          <UserButton afterSignOutUrl="/" />
+          <div className="flex items-center space-x-4">
+            <Link href="/dashboard" className="font-jersey-10 text-2xl tracking-wider uppercase">Dashboard</Link>
+            <span className="font-jersey-10 text-xl">{user.email}</span>
+            {/* Simple User Menu/SignOut could go here or in a separate component */}
+          </div>
         ) : (
-          <SignInButton mode="modal">
-            <button className="font-jersey-10 text-2xl tracking-wider uppercase">
-              Sign In
-            </button>
-          </SignInButton>
+          <Link href="/login" className="font-jersey-10 text-2xl tracking-wider uppercase">
+            Sign In
+          </Link>
         )}
       </div>
     </nav>

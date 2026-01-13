@@ -1,5 +1,5 @@
 "use client";
-import { duplicateProduct } from "@/app/[domain]/actions";
+import { duplicateProduct } from "@business-logic/domainActions";
 import { useTransition } from "react";
 
 export default function DuplicateButton({ productId }: { productId: number }) {

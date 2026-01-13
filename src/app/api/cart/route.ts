@@ -1,9 +1,10 @@
 import { NextResponse } from 'next/server';
-import { auth } from '@clerk/nextjs/server';
-import dragonfly from '@/lib/dragonfly';
+import { getSupabaseUser } from "@business-logic/lib/supabase-auth";
+import dragonfly from "@business-logic/lib/dragonfly";
 
-export async function GET(req: Request) {
-  const { userId } = await auth();
+export async function GET(_req: Request) {
+  const user = await getSupabaseUser();
+  const userId = user?.id;
 
   if (!userId) {
     return new NextResponse('Unauthorized', { status: 401 });
@@ -19,7 +20,8 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  const { userId } = await auth();
+  const user = await getSupabaseUser();
+  const userId = user?.id;
 
   if (!userId) {
     return new NextResponse('Unauthorized', { status: 401 });
@@ -28,7 +30,7 @@ export async function POST(req: Request) {
   try {
     const { action, payload } = await req.json();
     const cartKey = `cart:${userId}:cartDetails`;
-    let cart = await dragonfly.get(cartKey);
+    const cart = await dragonfly.get(cartKey);
     let cartDetails = cart ? JSON.parse(cart) : {};
 
     switch (action) {

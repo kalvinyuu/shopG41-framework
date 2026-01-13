@@ -1,7 +1,7 @@
-import { deleteProductFromCatalogue } from '../../actions';
+import { deleteProductFromCatalogue } from "@business-logic/domainActions";
 import { redirect, notFound } from 'next/navigation';
 import Image from 'next/image';
-import {getImage, getProduct, getAllImages} from '../../utils';
+import { getImage, getProduct, getAllImages } from "@business-logic/domainUtils";
 import EditDeleteForm from './editDeleteForm';
 import { Image as ImageSchema, Product as ProductSchema } from '@/app/zod';
 
@@ -15,7 +15,7 @@ async function handleDelete(productId: number) {
 }
 
 export default async function Crud({ params }: { params: Promise<{ crud: string }> }) {
-  const {crud} = await params
+  const { crud } = await params
   const id = parseInt(crud, 10);
   const rawImage = await getImage(id);
   const imageResult = ImageSchema.safeParse(rawImage);
@@ -38,7 +38,7 @@ export default async function Crud({ params }: { params: Promise<{ crud: string 
           fill
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           className="object-cover border-b-2 border-mono-black shadow-md"
-         />
+        />
       </div>
 
       <div className="flex flex-col gap-1 p-4">
@@ -63,8 +63,8 @@ export default async function Crud({ params }: { params: Promise<{ crud: string 
               Delete Product
             </button>
           </form>
-          
-                    {productResult.data ? (
+
+          {productResult.data ? (
             <EditDeleteForm image={image} product={productResult.data} allImages={allImages} />
           ) : (
             <p className="text-center text-gray-500">

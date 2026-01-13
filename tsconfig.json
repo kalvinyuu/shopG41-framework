@@ -28,6 +28,9 @@
     "paths": {
       "@/*": [
         "./src/*"
+      ],
+      "@business-logic/*": [
+        "./business-logic/business-logic/*"
       ]
     }
   },
@@ -36,8 +39,11 @@
     "**/*.ts",
     "**/*.tsx",
     ".next/types/**/*.ts",
-    ".next/dev/types/**/*.ts"
-, "src/app/[domain]/components/shop.tsx~", "src/app/[domain]/layout.tsx~", "src/lib/auth.ts~"  ],
+    ".next/dev/types/**/*.ts",
+    "src/app/[domain]/components/shop.tsx~",
+    "src/app/[domain]/layout.tsx~",
+    "src/lib/auth.ts~"
+  ],
   "exclude": [
     "node_modules",
     "drizzle"

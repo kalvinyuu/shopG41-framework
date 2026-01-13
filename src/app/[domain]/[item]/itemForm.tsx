@@ -2,7 +2,7 @@
 import { Size, Colour, Ribbon, Product, StripeProduct } from "@/app/types";
 import { useState } from "react";
 import { useShoppingCart } from "use-shopping-cart";
-import { useUser } from "@clerk/clerk-react";
+import { supabase } from "@business-logic/lib/supabase";
 import { allUppercase, capitalizeFirstLetter } from '@/app/zod'
 export default function ItemForm({
 	product,
@@ -25,13 +25,16 @@ export default function ItemForm({
 	const [showColourWarning, setShowColourWarning] = useState<boolean>(false);
 	const [cartSuccess, setCartSuccess] = useState<boolean>(false);
 	const [buttonText, setButtonText] = useState<string>("Add to Cart");
-	const { user } = useUser();
-	const { addItem, cartDetails } = useShoppingCart();
-	
+	const [user, setUser] = useState<any>(null);
+	useState(() => {
+		supabase.auth.getUser().then(({ data: { user } }) => setUser(user));
+	});
+	const { addItem } = useShoppingCart();
+
 	function getObjectById(array: StripeProduct[], id: number) {
 		return array.find((item) => item.id === id);
 	}
-	
+
 	// 1. Convert your Product[] -> StripeProduct[]
 	const stripeProducts: StripeProduct[] = products.map(p => ({
 		id: p.id,
@@ -75,8 +78,8 @@ export default function ItemForm({
 		};
 
 		// Get existing metadata for this product if it exists
-		const existingItem = cartDetails?.[product.id];
-		const existingMetadata = existingItem?.product_metadata?.data || [];
+		//const existingItem = cartDetails?.[product.id];
+		// const existingMetadata = existingItem?.product_metadata?.data || [];
 
 		if (stripeProduct) {
 			// Create a unique ID for this specific product variation
@@ -108,15 +111,15 @@ export default function ItemForm({
 		}
 	}
 
-  return (	
-	<div className="max-w-md mx-auto p-6 bg-white ">
+	return (
+		<div className="max-w-md mx-auto p-6 bg-white ">
 
-			  <h2 className="text-3xl capitalize tracking-wide text-gray-800">
-				  {product.name}
-			  </h2>
-      <p className="text-xl font-semibold uppercase text-mono-600"> £{product.price.toFixed(2)}</p>
+			<h2 className="text-3xl capitalize tracking-wide text-gray-800">
+				{product.name}
+			</h2>
+			<p className="text-xl font-semibold uppercase text-mono-600"> £{product.price.toFixed(2)}</p>
 			<h2 className="text-xl font-bold mt-4 mb-2">Customize Your Product</h2>
-			
+
 			<form className="space-y-4">
 				{/* Size Selection */}
 				<div>
@@ -127,16 +130,15 @@ export default function ItemForm({
 						id="size"
 						value={selectedSize}
 						onChange={(e) => setSelectedSize(e.target.value)}
-						className={`uppercasew-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-							showSizeWarning 
-								? "border-red-500 bg-red-50" 
-								: "border-gray-300"
-						}`}
+						className={`uppercasew-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${showSizeWarning
+							? "border-red-500 bg-red-50"
+							: "border-gray-300"
+							}`}
 					>
 						<option value="">Select Size</option>
 						{sizeTable.map((s) => (
 							<option key={s.id} value={s.size}>
-							  {s.size}
+								{s.size}
 							</option>
 						))}
 					</select>
@@ -154,16 +156,15 @@ export default function ItemForm({
 						id="colour"
 						value={selectedColour}
 						onChange={(e) => setSelectedColour(e.target.value)}
-						className={` uppercasew-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-							showColourWarning 
-								? "border-red-500 bg-red-50" 
-								: "border-gray-300"
-						}`}
+						className={` uppercasew-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${showColourWarning
+							? "border-red-500 bg-red-50"
+							: "border-gray-300"
+							}`}
 					>
 						<option value="">Select Colour</option>
 						{colourTable.map((c) => (
-						  <option key={c.id} value={c.colour}>
-							  {capitalizeFirstLetter(c.colour)}
+							<option key={c.id} value={c.colour}>
+								{capitalizeFirstLetter(c.colour)}
 							</option>
 						))}
 					</select>
@@ -186,7 +187,7 @@ export default function ItemForm({
 						>
 							{ribbonTable.map((r) => (
 								<option key={r.id} value={r.ribbon}>
-								  {capitalizeFirstLetter(r.ribbon)}
+									{capitalizeFirstLetter(r.ribbon)}
 								</option>
 							))}
 						</select>
@@ -214,13 +215,12 @@ export default function ItemForm({
 						type="button"
 						onClick={addToCart}
 						disabled={cartSuccess}
-						className={`w-full px-4 py-2 rounded-md font-medium transition-colors duration-200 ${
-							cartSuccess
-								? "bg-green-500 text-white"
-								: "bg-blue-500 text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
-						} disabled:opacity-75`}
+						className={`w-full px-4 py-2 rounded-md font-medium transition-colors duration-200 ${cartSuccess
+							? "bg-green-500 text-white"
+							: "bg-blue-500 text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+							} disabled:opacity-75`}
 					>
-					  {allUppercase(buttonText)}
+						{allUppercase(buttonText)}
 					</button>
 				</div>
 			</form>

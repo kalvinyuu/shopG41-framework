@@ -1,9 +1,9 @@
 import Stripe from "stripe";
 import { insertResultSchema } from "@/app/zod"
 import { NextRequest, NextResponse } from "next/server";
-import { db } from "@/db/index";
-import { addresses, specificItem, orders, orderItems } from "@/db/schema";
-import { getUserID, getTenantId } from '../../[domain]/utils';
+import { db } from "@business-logic/db/index";
+import { addresses, specificItem, orders, orderItems } from "@business-logic/db/schema";
+import { getUserID, getTenantId } from '@business-logic/domainUtils';
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
 
 export async function POST(req: NextRequest) {
@@ -14,19 +14,21 @@ export async function POST(req: NextRequest) {
 	try {
 		const body = await req.text(); // Read the body as text
 		event = stripe.webhooks.constructEvent(body, sig!, endpointSecret);
-	} catch (err) {
+	} catch (_err) {
 		//console.error('Error verifying webhook signature:', err);
 		return NextResponse.json({ error: 'Webhook Error' }, { status: 400 });
 	}
 
 	switch (event.type) {
-		case "checkout.session.async_payment_failed":
-			const checkoutSessionAsyncPaymentFailed = event.data.object;
+		case "checkout.session.async_payment_failed": {
+			// const checkoutSessionAsyncPaymentFailed = event.data.object;
 			break;
-		case "checkout.session.async_payment_succeeded":
-			const checkoutSessionAsyncPaymentSucceeded = event.data.object;
+		}
+		case "checkout.session.async_payment_succeeded": {
+			// const checkoutSessionAsyncPaymentSucceeded = event.data.object;
 			break;
-		case "checkout.session.completed":
+		}
+		case "checkout.session.completed": {
 			console.log(JSON.stringify(event.data.object))
 			const completed: any = event.data.object;
 			const tenantId = await getTenantId()
@@ -93,6 +95,7 @@ export async function POST(req: NextRequest) {
 			}
 
 			break;
+		}
 		default:
 		//console.log(`Unhandled event type: ${event.type}`);
 	}

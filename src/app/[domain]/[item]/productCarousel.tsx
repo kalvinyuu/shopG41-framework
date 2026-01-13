@@ -21,7 +21,7 @@ interface ProductGalleryProps {
   product: Product;
 }
 
-export default function ProductCarousel({ images, product }: ProductGalleryProps) {
+export default function ProductCarousel({ images, product: _product }: ProductGalleryProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
 
   if (!images || images.length === 0) {

@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
-import { createSubscriptionCheckout } from "@/app/actions";
-import { getUserTenants } from "@/app/[domain]/utils";
-import { getAuthenticatedUser } from "@/app/utils";
+import { createSubscriptionCheckout } from "@business-logic/actions";
+import { getUserTenants } from "@business-logic/domainUtils";
+import { getAuthenticatedUser } from "@business-logic/utils";
 
 export default async function SubscriptionPage() {
     const userId = await getAuthenticatedUser();
@@ -57,7 +57,7 @@ export default async function SubscriptionPage() {
                         </div>
                         <div className="mt-8">
                             {userTenants.length > 0 ? (
-                                <form action={createSubscriptionCheckout}>
+                                <form action={async (formData) => { await createSubscriptionCheckout(formData); }}>
                                     <input type="hidden" name="plan" value="essential" />
                                     <input type="hidden" name="tenantId" value={userTenants[0].id} /> {/* upgrading first tenant for now */}
                                     <button type="submit" className="w-full bg-blue-600 border border-transparent rounded-md py-3 px-5 text-base font-medium text-white hover:bg-blue-700">
@@ -88,7 +88,7 @@ export default async function SubscriptionPage() {
                         </div>
                         <div className="mt-8">
                             {userTenants.length > 0 ? (
-                                <form action={createSubscriptionCheckout}>
+                                <form action={async (formData) => { await createSubscriptionCheckout(formData); }}>
                                     <input type="hidden" name="plan" value="pro" />
                                     <input type="hidden" name="tenantId" value={userTenants[0].id} />
                                     <button type="submit" className="w-full bg-purple-600 border border-transparent rounded-md py-3 px-5 text-base font-medium text-white hover:bg-purple-700">

@@ -1,13 +1,13 @@
-import {getAllProducts} from '@/app/[domain]/utils'
+import { getAllProducts } from '@business-logic/domainUtils'
 import Image from 'next/image'
 import Link from "next/link";
 
 export default async function Products() {
-    try{
+    try {
         const products = await getAllProducts();
         return (
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 p-6">
-              {products.map((product, index) => (
+                {products.map((product, index) => (
                     <Link
                         key={product.id}
                         href={`/${product.id}`}
@@ -20,11 +20,11 @@ export default async function Products() {
                                 alt={product.name}
                                 fill
                                 sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                              className="object-cover group-hover:scale-105 transition-transform duration-200"
-							  priority={index === 0} 
+                                className="object-cover group-hover:scale-105 transition-transform duration-200"
+                                priority={index === 0}
                             />
-                        </div>  
-                        
+                        </div>
+
                         {/* CONTENT */}
                         <div className="flex flex-1 flex-col gap-2 p-4">
                             <h2 className="text-sm font-medium text-gray-900 leading-tight whitespace-nowrap overflow-hidden text-ellipsis">

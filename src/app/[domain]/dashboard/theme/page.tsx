@@ -1,4 +1,4 @@
-import { getThemes } from "@/app/[domain]/actions";
+import { getThemes } from "@business-logic/domainActions";
 import ThemeEditor from "./ThemeEditor";
 
 export default async function ThemePage() {

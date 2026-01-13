@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { stripe } from '../../lib/stripe';
+import { stripe } from '@business-logic/lib/stripe';
 import { validateCartItems } from 'use-shopping-cart/utilities';
-import { db } from "@/db/index";
-import { productCatalouge } from '@/db/schema';
-import { getTenantDetails } from "../[domain]/utils";
+import { db } from "@business-logic/db/index";
+import { productCatalouge } from "@business-logic/db/schema";
+import { getTenantDetails } from "@business-logic/domainUtils";
 
 export async function POST(req: NextRequest) {
   const cartProducts: Record<string, any> = await req.json();
